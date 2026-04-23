@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="org.campuslostfound.mapper.LostItemMapper">
+
+    <!-- 发布失物 -->
+    <insert id="insert">
+        INSERT INTO lost_items
+        (item_category, image_url, lost_time, lost_location, description, contact, phone, status)
+        VALUES
+            (#{itemCategory}, #{imageUrl}, #{lostTime}, #{lostLocation}, #{description}, #{contact}, #{phone}, '未找回')
+    </insert>
+
+    <!-- 多条件查询 -->
+    <select id="listByCondition" resultType="org.campuslostfound.pojo.LostItem">
+        SELECT * FROM lost_items
+        WHERE 1=1
+        <if test="category != null and category != ''">
+            AND item_category = #{category}
+        </if>
+        <if test="location != null and location != ''">
+            AND lost_location LIKE CONCAT('%', #{location}, '%')
+        </if>
+        <if test="startTime != null">
+            AND lost_time &gt;= #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND lost_time &lt;= #{endTime}
+        </if>
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据ID查询详情 -->
+    <select id="selectById" resultType="org.campuslostfound.pojo.LostItem">
+        SELECT * FROM lost_items WHERE id = #{id}
+    </select>
+
+    <update id="updateLostStatus">
+        UPDATE lost_items
+        SET status = #{status},
+            recovered_by = #{recoveredBy},
+            recovered_time = #{recoveredTime}
+        WHERE id = #{id}
+    </update>
+
+
+</mapper>
